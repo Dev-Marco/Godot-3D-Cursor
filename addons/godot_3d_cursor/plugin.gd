@@ -326,11 +326,22 @@ func is_in_3d_tab() -> bool:
 
 	# WARNING: Hacky solution below
 	var editor_main_screen := EditorInterface.get_editor_main_screen()
-	var screen := editor_main_screen.get_children()[1]
-	if not screen is Node:
-		return false
+	if editor_main_screen.get_child_count() >= 2:
+		var screen := editor_main_screen.get_children()[1]
+		if not screen is Node:
+			return false
+		return screen.is_visible_in_tree()
 
-	return screen.is_visible_in_tree()
+	# Godot 4.8+ uses EditorMainScreen instead of the legacy main screen
+	# container, which is now empty. The 3D editor viewport is only visible
+	# in the tree while the 3D tab is the active main screen.
+	var viewport := EditorInterface.get_editor_viewport_3d()
+	if viewport == null:
+		return false
+	var viewport_parent := viewport.get_parent()
+	if viewport_parent is CanvasItem:
+		return viewport_parent.is_visible_in_tree()
+	return false
 
 
 func unset_cursor() -> void:
